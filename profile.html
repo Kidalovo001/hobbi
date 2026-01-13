@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Профиль пользователя</title>
+
+    <!-- ВАЖНО: подключаем ОСНОВНЫЙ CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="container header-content">
+        <div class="logo">Hobbit</div>
+
+        <div class="auth-buttons">
+            <a href="index.html" class="btn btn-secondary">На главную</a>
+        </div>
+    </div>
+</header>
+
+<main class="profile-page">
+
+    <div class="profile-header">
+        <div class="profile-avatar" id="avatar">U</div>
+
+        <div class="profile-info">
+            <h1 id="profileName"></h1>
+            <p id="profileEmail"></p>
+            <p id="profileAge"></p>
+        </div>
+    </div>
+
+    <h2 class="profile-section-title">Сохранённые хобби</h2>
+
+    <div class="profile-hobbies">
+        <div class="profile-hobbies-grid" id="favoritesGrid"></div>
+        <div class="profile-no-hobbies" id="noFavorites" style="display:none;">
+            У вас пока нет сохранённых хобби
+        </div>
+    </div>
+
+</main>
+
+<script>
+const user = JSON.parse(localStorage.getItem('currentUser'));
+const favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+
+if (!user) {
+    location.href = 'index.html';
+}
+
+// Информация пользователя
+document.getElementById('profileName').textContent = user.name;
+document.getElementById('profileEmail').textContent = `Email: ${user.email}`;
+
+if (user.birthdate) {
+    const age = new Date().getFullYear() - new Date(user.birthdate).getFullYear();
+    document.getElementById('profileAge').textContent = `Возраст: ${age}`;
+}
+
+// Аватар — первая буква
+document.getElementById('avatar').textContent = user.name[0].toUpperCase();
+
+// Избранные хобби
+const grid = document.getElementById('favoritesGrid');
+const empty = document.getElementById('noFavorites');
+
+if (favorites.length === 0) {
+    empty.style.display = 'block';
+} else {
+    favorites.forEach(hobby => {
+        const card = document.createElement('div');
+        card.className = 'profile-hobby-card';
+        card.innerHTML = `
+            <h3>${hobby.title}</h3>
+            <p>${hobby.description}</p>
+            <span class="hobby-level level-${hobby.level.toLowerCase()}">
+                ${hobby.level}
+            </span>
+        `;
+        grid.appendChild(card);
+    });
+}
+</script>
+
+</body>
+</html>
